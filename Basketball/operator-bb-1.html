@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Score Tracker – 3 Games</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      h2 {
+        color: #2c3e50;
+        text-align: center;
+        margin-bottom: 25px;
+        font-size: 2.2rem;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+      }
+
+      .boards-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+      }
+
+      .scoreboard {
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        padding: 20px;
+        width: 350px;
+        background-color: white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+      }
+
+      /* Status-based background colors */
+      .status-scheduled {
+        background-color: #9acccc !important;
+      }
+
+      .status-inprogress {
+        background-color: #fecc9c !important;
+      }
+
+      .scoreboard:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      h3 {
+        margin: 0 0 15px;
+        font-size: 1.3rem;
+        text-align: center;
+        color: #2c3e50;
+        padding-bottom: 10px;
+        border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+      }
+
+      .header,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        margin-bottom: 8px;
+      }
+
+      /* Fixed alignment for header and input boxes */
+      .header {
+        padding-left: 60px; /* Match team-label width */
+        box-sizing: border-box;
+      }
+
+      .header span {
+        width: 45px;
+        text-align: center;
+        flex-shrink: 0;
+      }
+
+      .row input,
+      .row span.result {
+        width: 45px;
+        text-align: center;
+        flex-shrink: 0;
+        margin: 0 2px;
+      }
+
+      /* team labels (AWAY/HOME) */
+      .row .team-label {
+        width: 60px;
+        text-align: right;
+        padding-right: 8px;
+        font-weight: bold;
+        color: #34495e;
+        flex-shrink: 0;
+      }
+
+      input[type="number"],
+      input[type="text"] {
+        box-sizing: border-box;
+        padding: 6px;
+        font-size: 0.9rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        transition: border-color 0.3s;
+      }
+
+      input[type="number"]:focus,
+      input[type="text"]:focus {
+        border-color: #3498db;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+      }
+
+      .result {
+        font-weight: bold;
+        font-size: 1rem;
+        color: #2980b9;
+        background-color: #f8f9fa;
+        padding: 4px;
+        border-radius: 4px;
+        margin-left: 2px;
+      }
+
+      .buttons {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        margin-top: 15px;
+        flex-wrap: wrap;
+      }
+
+      select,
+      button {
+        font-size: 0.85rem;
+        padding: 6px 12px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background-color: #f8f9fa;
+      }
+
+      button {
+        font-weight: 600;
+      }
+
+      /* Removed button colors for cleaner look */
+      button:hover {
+        background-color: #e9e9e9;
+      }
+
+      select.status {
+        background-color: #f8f9fa;
+        border: 1px solid #ddd;
+        font-weight: bold;
+      }
+
+      .time-box {
+        margin-top: 15px;
+        text-align: center;
+        padding: 12px;
+        background-color: rgba(255, 255, 255, 0.7);
+        border-radius: 6px;
+      }
+
+      .time-box label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: bold;
+        color: #34495e;
+      }
+
+      .time-box input {
+        width: 80px;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 8px;
+      }
+
+      .scoreboard-status {
+        text-align: right;
+        margin-bottom: 15px;
+      }
+
+      .header span.ft {
+        font-weight: bold;
+        color: #2980b9;
+      }
+
+      .header span.so {
+        color: #e74c3c;
+        font-weight: bold;
+      }
+
+      .game-complete {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .game-complete::after {
+        content: "COMPLETE";
+        position: absolute;
+        top: 20px;
+        right: -30px;
+        background: #2ecc71;
+        color: white;
+        font-weight: bold;
+        padding: 5px 40px;
+        transform: rotate(45deg);
+        font-size: 0.8rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      }
+
+      .error {
+        color: #e74c3c;
+        font-size: 0.8rem;
+        margin-top: 4px;
+        display: none;
+      }
+
+      /* Leaders Modal Styles */
+      .leaders-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .leaders-modal.active {
+        display: flex;
+      }
+
+      .leaders-content {
+        background-color: white;
+        border-radius: 10px;
+        padding: 25px;
+        width: 90%;
+        max-width: 600px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .leaders-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 10px;
+      }
+
+      .leaders-header h3 {
+        margin: 0;
+        color: #2c3e50;
+        font-size: 1.5rem;
+      }
+
+      .close-modal {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #7f8c8d;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .close-modal:hover {
+        color: #e74c3c;
+      }
+
+      .leaders-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+      }
+
+      .leaders-table th,
+      .leaders-table td {
+        padding: 10px;
+        text-align: center;
+        border-bottom: 1px solid #eee;
+      }
+
+      .leaders-table th {
+        background-color: #f8f9fa;
+        font-weight: bold;
+        color: #2c3e50;
+      }
+
+      .leaders-table tr:hover {
+        background-color: #f5f5f5;
+      }
+
+      .leaders-table select,
+      .leaders-table input {
+        width: 100%;
+        padding: 6px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+
+      .leaders-table select:focus,
+      .leaders-table input:focus {
+        border-color: #3498db;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+      }
+
+      .team-header {
+        font-weight: bold;
+        font-size: 1.1rem;
+        color: #2c3e50;
+        text-align: center;
+        padding: 10px;
+        background-color: #ecf0f1;
+        border-radius: 4px;
+        margin: 15px 0 10px;
+      }
+
+      .leaders-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .leaders-buttons button {
+        padding: 8px 16px;
+      }
+
+      @media (max-width: 900px) {
+        .boards-container {
+          flex-direction: column;
+          align-items: center;
+        }
+
+        .scoreboard {
+          width: 100%;
+          max-width: 400px;
+        }
+
+        .leaders-content {
+          width: 95%;
+          padding: 15px;
+        }
+
+        .leaders-table th,
+        .leaders-table td {
+          padding: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>Basketball Score Tracker – 3 Games</h2>
+
+      <div class="boards-container">
+        <!-- === Game 1 - Scheduled === -->
+        <div class="scoreboard status-scheduled" data-id="1">
+          <div class="scoreboard-status">
+            <select class="status">
+              <option value="created">Created</option>
+              <option value="scheduled" selected>Scheduled</option>
+              <option value="inprogress">In Progress</option>
+              <option value="pending">Pending</option>
+              <option value="delayed">Delayed</option>
+              <option value="complete">Complete</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+          <h3>Game 1</h3>
+          <div class="header">
+            <span>Q1</span>
+            <span>Q2</span>
+            <span class="ft">FT</span>
+          </div>
+
+          <div class="row away">
+            <span class="team-label">AWAY</span>
+            <input type="number" class="top" min="0" value="0" />
+            <input type="number" class="top" min="0" value="0" />
+            <span class="result sumTop">0</span>
+          </div>
+
+          <div class="row home">
+            <span class="team-label">HOME</span>
+            <input type="number" class="bottom" min="0" value="0" />
+            <input type="number" class="bottom" min="0" value="0" />
+            <span class="result sumBottom">0</span>
+          </div>
+
+          <div class="time-box">
+            <label>Time remaining:</label>
+            <input
+              type="text"
+              class="time"
+              maxlength="4"
+              placeholder="MMSS"
+              value="2000"
+            />
+            <div class="error" id="time-error-1">Enter 1-4 digits</div>
+            <button class="submit">Submit</button>
+          </div>
+
+          <div class="buttons">
+            <button class="leaders">Leaders</button>
+            <button class="add">Add Overtime</button>
+            <button class="complete">Complete Game</button>
+          </div>
+        </div>
+
+        <!-- === Game 2 - Scheduled === -->
+        <div class="scoreboard status-scheduled" data-id="2">
+          <div class="scoreboard-status">
+            <select class="status">
+              <option value="created">Created</option>
+              <option value="scheduled" selected>Scheduled</option>
+              <option value="inprogress">In Progress</option>
+              <option value="pending">Pending</option>
+              <option value="delayed">Delayed</option>
+              <option value="complete">Complete</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+          <h3>Game 2</h3>
+          <div class="header">
+            <span>Q1</span>
+            <span>Q2</span>
+            <span class="ft">FT</span>
+          </div>
+
+          <div class="row away">
+            <span class="team-label">AWAY</span>
+            <input type="number" class="top" min="0" value="0" />
+            <input type="number" class="top" min="0" value="0" />
+            <span class="result sumTop">0</span>
+          </div>
+
+          <div class="row home">
+            <span class="team-label">HOME</span>
+            <input type="number" class="bottom" min="0" value="0" />
+            <input type="number" class="bottom" min="0" value="0" />
+            <span class="result sumBottom">0</span>
+          </div>
+
+          <div class="time-box">
+            <label>Time remaining:</label>
+            <input
+              type="text"
+              class="time"
+              maxlength="4"
+              placeholder="MMSS"
+              value="2000"
+            />
+            <div class="error" id="time-error-2">Enter 1-4 digits</div>
+            <button class="submit">Submit</button>
+          </div>
+
+          <div class="buttons">
+            <button class="leaders">Leaders</button>
+            <button class="add">Add Overtime</button>
+            <button class="complete">Complete Game</button>
+          </div>
+        </div>
+
+        <!-- === Game 3 - Scheduled === -->
+        <div class="scoreboard status-scheduled" data-id="3">
+          <div class="scoreboard-status">
+            <select class="status">
+              <option value="created">Created</option>
+              <option value="scheduled" selected>Scheduled</option>
+              <option value="inprogress">In Progress</option>
+              <option value="pending">Pending</option>
+              <option value="delayed">Delayed</option>
+              <option value="complete">Complete</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+          <h3>Game 3</h3>
+          <div class="header">
+            <span>Q1</span>
+            <span>Q2</span>
+            <span class="ft">FT</span>
+          </div>
+
+          <div class="row away">
+            <span class="team-label">AWAY</span>
+            <input type="number" class="top" min="0" value="0" />
+            <input type="number" class="top" min="0" value="0" />
+            <span class="result sumTop">0</span>
+          </div>
+
+          <div class="row home">
+            <span class="team-label">HOME</span>
+            <input type="number" class="bottom" min="0" value="0" />
+            <input type="number" class="bottom" min="0" value="0" />
+            <span class="result sumBottom">0</span>
+          </div>
+
+          <div class="time-box">
+            <label>Time remaining:</label>
+            <input
+              type="text"
+              class="time"
+              maxlength="4"
+              placeholder="MMSS"
+              value="2000"
+            />
+            <div class="error" id="time-error-3">Enter 1-4 digits</div>
+            <button class="submit">Submit</button>
+          </div>
+
+          <div class="buttons">
+            <button class="leaders">Leaders</button>
+            <button class="add">Add Overtime</button>
+            <button class="complete">Complete Game</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaders Modal -->
+    <div class="leaders-modal" id="leadersModal">
+      <div class="leaders-content">
+        <div class="leaders-header">
+          <h3>Game Leaders</h3>
+          <button class="close-modal">&times;</button>
+        </div>
+        
+        <div class="team-header">Away Team</div>
+        <table class="leaders-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Player</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody id="awayLeaders">
+            <!-- Away team leaders will be populated here -->
+          </tbody>
+        </table>
+        
+        <div class="team-header">Home Team</div>
+        <table class="leaders-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Player</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody id="homeLeaders">
+            <!-- Home team leaders will be populated here -->
+          </tbody>
+        </table>
+        
+        <div class="leaders-buttons">
+          <button id="saveLeaders">Save Leaders</button>
+          <button id="cancelLeaders">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Sample player names for dropdowns
+      const awayPlayers = [
+        "Alex Johnson", "Brian Smith", "Chris Williams", "David Brown", 
+        "Ethan Davis", "Frank Miller", "George Wilson", "Henry Taylor"
+      ];
+      
+      const homePlayers = [
+        "Ian Anderson", "Jack Thomas", "Kevin Jackson", "Liam White", 
+        "Michael Harris", "Nathan Martin", "Oscar Thompson", "Peter Garcia"
+      ];
+      
+      // Categories for leaders
+      const categories = ["Points", "Rebounds", "Assists"];
+      
+      // Store leaders data for each game
+      const leadersData = {
+        1: {
+          away: { Points: { player: "", value: "" }, Rebounds: { player: "", value: "" }, Assists: { player: "", value: "" } },
+          home: { Points: { player: "", value: "" }, Rebounds: { player: "", value: "" }, Assists: { player: "", value: "" } }
+        },
+        2: {
+          away: { Points: { player: "", value: "" }, Rebounds: { player: "", value: "" }, Assists: { player: "", value: "" } },
+          home: { Points: { player: "", value: "" }, Rebounds: { player: "", value: "" }, Assists: { player: "", value: "" } }
+        },
+        3: {
+          away: { Points: { player: "", value: "" }, Rebounds: { player: "", value: "" }, Assists: { player: "", value: "" } },
+          home: { Points: { player: "", value: "" }, Rebounds: { player: "", value: "" }, Assists: { player: "", value: "" } }
+        }
+      };
+      
+      // Function to get sum of inputs
+      function getSum(inputs) {
+        return Array.from(inputs).reduce(
+          (a, el) => a + (parseFloat(el.value) || 0),
+          0,
+        );
+      }
+
+      // Function to update board status
+      function updateBoardStatus(board, status) {
+        // Remove all status classes
+        board.classList.remove("status-scheduled", "status-inprogress");
+
+        // Add appropriate status class
+        if (status === "scheduled") {
+          board.classList.add("status-scheduled");
+        } else if (status === "inprogress") {
+          board.classList.add("status-inprogress");
+        }
+
+        // Update the status dropdown value
+        const statusSelect = board.querySelector(".status");
+        if (statusSelect) {
+          statusSelect.value = status;
+        }
+      }
+
+      // Function to open leaders modal
+      function openLeadersModal(gameId) {
+        const modal = document.getElementById("leadersModal");
+        const awayLeadersTable = document.getElementById("awayLeaders");
+        const homeLeadersTable = document.getElementById("homeLeaders");
+        
+        // Clear existing content
+        awayLeadersTable.innerHTML = "";
+        homeLeadersTable.innerHTML = "";
+        
+        // Populate away team leaders
+        categories.forEach(category => {
+          const row = document.createElement("tr");
+          
+          const categoryCell = document.createElement("td");
+          categoryCell.textContent = category;
+          row.appendChild(categoryCell);
+          
+          const playerCell = document.createElement("td");
+          const playerSelect = document.createElement("select");
+          playerSelect.className = "player-select";
+          playerSelect.dataset.team = "away";
+          playerSelect.dataset.category = category;
+          playerSelect.dataset.gameId = gameId;
+          
+          // Add empty option
+          const emptyOption = document.createElement("option");
+          emptyOption.value = "";
+          emptyOption.textContent = "-- Select Player --";
+          playerSelect.appendChild(emptyOption);
+          
+          // Add player options
+          awayPlayers.forEach(player => {
+            const option = document.createElement("option");
+            option.value = player;
+            option.textContent = player;
+            if (leadersData[gameId].away[category].player === player) {
+              option.selected = true;
+            }
+            playerSelect.appendChild(option);
+          });
+          
+          playerCell.appendChild(playerSelect);
+          row.appendChild(playerCell);
+          
+          const valueCell = document.createElement("td");
+          const valueInput = document.createElement("input");
+          valueInput.type = "number";
+          valueInput.min = "0";
+          valueInput.className = "stat-value";
+          valueInput.dataset.team = "away";
+          valueInput.dataset.category = category;
+          valueInput.dataset.gameId = gameId;
+          valueInput.value = leadersData[gameId].away[category].value || "";
+          valueCell.appendChild(valueInput);
+          row.appendChild(valueCell);
+          
+          awayLeadersTable.appendChild(row);
+        });
+        
+        // Populate home team leaders
+        categories.forEach(category => {
+          const row = document.createElement("tr");
+          
+          const categoryCell = document.createElement("td");
+          categoryCell.textContent = category;
+          row.appendChild(categoryCell);
+          
+          const playerCell = document.createElement("td");
+          const playerSelect = document.createElement("select");
+          playerSelect.className = "player-select";
+          playerSelect.dataset.team = "home";
+          playerSelect.dataset.category = category;
+          playerSelect.dataset.gameId = gameId;
+          
+          // Add empty option
+          const emptyOption = document.createElement("option");
+          emptyOption.value = "";
+          emptyOption.textContent = "-- Select Player --";
+          playerSelect.appendChild(emptyOption);
+          
+          // Add player options
+          homePlayers.forEach(player => {
+            const option = document.createElement("option");
+            option.value = player;
+            option.textContent = player;
+            if (leadersData[gameId].home[category].player === player) {
+              option.selected = true;
+            }
+            playerSelect.appendChild(option);
+          });
+          
+          playerCell.appendChild(playerSelect);
+          row.appendChild(playerCell);
+          
+          const valueCell = document.createElement("td");
+          const valueInput = document.createElement("input");
+          valueInput.type = "number";
+          valueInput.min = "0";
+          valueInput.className = "stat-value";
+          valueInput.dataset.team = "home";
+          valueInput.dataset.category = category;
+          valueInput.dataset.gameId = gameId;
+          valueInput.value = leadersData[gameId].home[category].value || "";
+          valueCell.appendChild(valueInput);
+          row.appendChild(valueCell);
+          
+          homeLeadersTable.appendChild(row);
+        });
+        
+        // Show the modal
+        modal.classList.add("active");
+      }
+      
+      // Function to save leaders data
+      function saveLeadersData() {
+        const playerSelects = document.querySelectorAll(".player-select");
+        const valueInputs = document.querySelectorAll(".stat-value");
+        
+        playerSelects.forEach(select => {
+          const gameId = select.dataset.gameId;
+          const team = select.dataset.team;
+          const category = select.dataset.category;
+          
+          leadersData[gameId][team][category].player = select.value;
+        });
+        
+        valueInputs.forEach(input => {
+          const gameId = input.dataset.gameId;
+          const team = input.dataset.team;
+          const category = input.dataset.category;
+          
+          leadersData[gameId][team][category].value = input.value;
+        });
+        
+        // Close the modal
+        document.getElementById("leadersModal").classList.remove("active");
+        
+        // Show confirmation
+        // alert("Leaders data saved successfully!");
+      }
+      
+      // Initialize scoreboards
+      document.querySelectorAll(".scoreboard").forEach((board) => {
+        const sumTop = board.querySelector(".sumTop");
+        const sumBottom = board.querySelector(".sumBottom");
+        const submit = board.querySelector(".submit");
+        const status = board.querySelector(".status");
+        const time = board.querySelector(".time");
+        const timeError = board.querySelector(".error");
+        const addBtn = board.querySelector(".add");
+        const completeBtn = board.querySelector(".complete");
+        const leadersBtn = board.querySelector(".leaders");
+        const gameId = board.dataset.id;
+        let prev = status?.value || "";
+
+        // Initialize board status
+        updateBoardStatus(board, status.value);
+
+        function update() {
+          const tops = board.querySelectorAll(".top");
+          const bottoms = board.querySelectorAll(".bottom");
+          sumTop.textContent = getSum(tops);
+          sumBottom.textContent = getSum(bottoms);
+        }
+        update();
+
+        function attachInputHandlers() {
+          board.querySelectorAll(".top, .bottom").forEach((inp) => {
+            inp.addEventListener("input", update);
+          });
+        }
+        attachInputHandlers();
+
+        submit?.addEventListener("click", () => {
+          update();
+          if (status) {
+            updateBoardStatus(board, "inprogress");
+            prev = "inprogress";
+            board.classList.remove("game-complete");
+          }
+        });
+
+        time?.addEventListener("input", function () {
+          // Allow only digits, limit to 4 characters
+          this.value = this.value.replace(/\D/g, "").slice(0, 4);
+
+          // Hide error when user types
+          timeError.style.display = "none";
+        });
+
+        time?.addEventListener("blur", function () {
+          // Validate time input (1-4 digits)
+          if (this.value.length === 0 || this.value.length > 4) {
+            timeError.style.display = "block";
+            this.focus();
+            return;
+          }
+
+          // Pad with leading zeros if needed to make it 4 digits for display
+          if (this.value.length > 0 && this.value.length < 4) {
+            this.value = this.value.padStart(4, "0");
+          }
+
+          timeError.style.display = "none";
+        });
+
+        status?.addEventListener("change", () => {
+          if (status.value === "complete") {
+            markGameComplete();
+          } else {
+            prev = status.value;
+            board.classList.remove("game-complete");
+
+            // Update board status color
+            updateBoardStatus(board, status.value);
+
+            // Re-enable inputs if game is no longer complete
+            board.querySelectorAll("input").forEach((input) => {
+              input.disabled = false;
+            });
+            board.querySelectorAll("button").forEach((button) => {
+              if (button !== completeBtn) {
+                button.disabled = false;
+              }
+            });
+          }
+        });
+
+        // Complete Game button
+        completeBtn?.addEventListener("click", () => {
+          if (status) {
+            markGameComplete();
+          }
+        });
+
+        // Leaders button
+        leadersBtn?.addEventListener("click", () => {
+          openLeadersModal(gameId);
+        });
+
+        function markGameComplete() {
+          update();
+          const away = prompt("Enter Away total:");
+          const home = prompt("Enter Home total:");
+
+          if (away === null || home === null) {
+            // User cancelled, revert status
+            status.value = prev;
+            updateBoardStatus(board, prev);
+            return;
+          }
+
+          if (
+            parseFloat(away) === parseFloat(sumTop.textContent) &&
+            parseFloat(home) === parseFloat(sumBottom.textContent)
+          ) {
+            prev = "complete";
+            alert("Scores confirmed ✔");
+            board.classList.add("game-complete");
+
+            // Remove status-based background for completed games
+            board.classList.remove("status-scheduled", "status-inprogress");
+
+            // Disable inputs for completed game
+            board.querySelectorAll("input").forEach((input) => {
+              input.disabled = true;
+            });
+            board.querySelectorAll("button").forEach((button) => {
+              if (button !== completeBtn) {
+                button.disabled = true;
+              }
+            });
+
+            // Update status
+            status.value = "complete";
+          } else {
+            alert("Scores do not match.");
+            status.value = prev;
+            updateBoardStatus(board, prev);
+          }
+        }
+
+        // Add Overtime
+        addBtn?.addEventListener("click", () => {
+          const header = board.querySelector(".header");
+          const labels = header.querySelectorAll("span:not(.ft)");
+          const ft = header.querySelector(".ft");
+
+          // Check if OT already exists
+          let otExists = false;
+          labels.forEach(label => {
+            if (label.textContent === "OT") {
+              otExists = true;
+            }
+          });
+
+          if (otExists) {
+            alert("OT already exists!");
+            return;
+          }
+
+          const label = document.createElement("span");
+          label.textContent = "OT";
+          header.insertBefore(label, ft);
+
+          const awayRow = board.querySelector(".row.away");
+          const homeRow = board.querySelector(".row.home");
+          const newTop = document.createElement("input");
+          newTop.type = "number";
+          newTop.className = "top";
+          newTop.min = 0;
+          newTop.value = 0;
+          const newBottom = document.createElement("input");
+          newBottom.type = "number";
+          newBottom.className = "bottom";
+          newBottom.min = 0;
+          newBottom.value = 0;
+          awayRow.insertBefore(newTop, sumTop);
+          homeRow.insertBefore(newBottom, sumBottom);
+          attachInputHandlers();
+        });
+      });
+      
+      // Modal event handlers
+      document.querySelector(".close-modal").addEventListener("click", () => {
+        document.getElementById("leadersModal").classList.remove("active");
+      });
+      
+      document.getElementById("cancelLeaders").addEventListener("click", () => {
+        document.getElementById("leadersModal").classList.remove("active");
+      });
+      
+      document.getElementById("saveLeaders").addEventListener("click", saveLeadersData);
+      
+      // Close modal when clicking outside
+      document.getElementById("leadersModal").addEventListener("click", (e) => {
+        if (e.target === document.getElementById("leadersModal")) {
+          document.getElementById("leadersModal").classList.remove("active");
+        }
+      });
+    </script>
+  </body>
+</html>

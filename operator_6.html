@@ -3,12 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NCAAMH Training Tool</title>
+    <title>Score Tracker – 3 Games</title>
     <style>
-      * {
-        box-sizing: border-box;
-      }
-
       body {
         font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
         margin: 0;
@@ -41,11 +37,10 @@
         border: 1px solid #ddd;
         border-radius: 10px;
         padding: 20px;
-        width: 450px; /* Slightly wider to accommodate all inputs */
+        width: 400px;
         background-color: white;
         box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
         transition: all 0.3s ease;
-        overflow: hidden; /* Prevent content from overflowing */
       }
 
       /* Status-based background colors */
@@ -55,10 +50,6 @@
 
       .status-inprogress {
         background-color: #fecc9c !important;
-      }
-
-      .status-pending {
-        background-color: #eeeeee !important;
       }
 
       .scoreboard:hover {
@@ -85,30 +76,27 @@
 
       /* Fixed alignment for header and input boxes */
       .header {
-        padding-left: 70px; /* Slightly increased to match team-label width */
+        padding-left: 60px; /* Match team-label width */
         box-sizing: border-box;
-        flex-wrap: wrap;
       }
 
       .header span {
-        width: 40px; /* Slightly smaller to fit more periods */
+        width: 45px;
         text-align: center;
         flex-shrink: 0;
-        margin: 0 2px;
       }
 
       .row input,
       .row span.result {
-        width: 40px;
+        width: 45px;
         text-align: center;
         flex-shrink: 0;
         margin: 0 2px;
-        max-width: 100%; /* Ensure inputs don't overflow */
       }
 
       /* team labels (AWAY/HOME) */
       .row .team-label {
-        width: 70px; /* Slightly wider for better alignment */
+        width: 60px;
         text-align: right;
         padding-right: 8px;
         font-weight: bold;
@@ -124,7 +112,6 @@
         border: 1px solid #ddd;
         border-radius: 4px;
         transition: border-color 0.3s;
-        max-width: 100%; /* Prevent inputs from overflowing */
       }
 
       input[type="number"]:focus,
@@ -142,7 +129,6 @@
         padding: 4px;
         border-radius: 4px;
         margin-left: 2px;
-        min-width: 40px; /* Ensure consistent width */
       }
 
       .buttons {
@@ -168,6 +154,7 @@
         font-weight: 600;
       }
 
+      /* Removed button colors for cleaner look */
       button:hover {
         background-color: #e9e9e9;
       }
@@ -241,87 +228,127 @@
         display: none;
       }
 
-      /* Modal styles */
-      .modal {
+      /* Leaders Modal Styles */
+      .leaders-modal {
         display: none;
         position: fixed;
-        z-index: 1;
-        left: 0;
         top: 0;
+        left: 0;
         width: 100%;
         height: 100%;
-        overflow: auto;
-        background-color: rgba(0, 0, 0, 0.4);
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
         justify-content: center;
         align-items: center;
       }
 
-      .modal-content {
-        background-color: #fefefe;
-        margin: auto;
-        padding: 20px;
-        border: 1px solid #888;
-        width: 80%;
-        max-width: 400px;
-        border-radius: 10px;
-        box-shadow:
-          0 4px 8px 0 rgba(0, 0, 0, 0.2),
-          0 6px 20px 0 rgba(0, 0, 0, 0.19);
-        text-align: center;
+      .leaders-modal.active {
+        display: flex;
       }
 
-      .modal-content h4 {
-        margin-top: 0;
+      .leaders-content {
+        background-color: white;
+        border-radius: 10px;
+        padding: 25px;
+        width: 90%;
+        max-width: 600px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .leaders-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 10px;
+      }
+
+      .leaders-header h3 {
+        margin: 0;
+        color: #2c3e50;
+        font-size: 1.5rem;
+      }
+
+      .close-modal {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #7f8c8d;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .close-modal:hover {
+        color: #e74c3c;
+      }
+
+      .leaders-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+      }
+
+      .leaders-table th,
+      .leaders-table td {
+        padding: 10px;
+        text-align: center;
+        border-bottom: 1px solid #eee;
+      }
+
+      .leaders-table th {
+        background-color: #f8f9fa;
+        font-weight: bold;
         color: #2c3e50;
       }
 
-      .modal-content label {
-        display: block;
-        margin-bottom: 8px;
-        font-weight: bold;
-        color: #34495e;
+      .leaders-table tr:hover {
+        background-color: #f5f5f5;
       }
 
-      .modal-content input[type="number"] {
-        width: calc(100% - 20px);
-        padding: 8px;
-        margin-bottom: 15px;
-        border: 1px solid #ccc;
+      .leaders-table select,
+      .leaders-table input {
+        width: 100%;
+        padding: 6px;
+        border: 1px solid #ddd;
         border-radius: 4px;
+        box-sizing: border-box;
       }
 
-      .modal-buttons {
-        display: flex;
-        justify-content: space-around;
-        gap: 10px;
+      .leaders-table select:focus,
+      .leaders-table input:focus {
+        border-color: #3498db;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
       }
 
-      .modal-buttons button {
-        flex-grow: 1;
-        padding: 10px 15px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        font-size: 1rem;
+      .team-header {
         font-weight: bold;
+        font-size: 1.1rem;
+        color: #2c3e50;
+        text-align: center;
+        padding: 10px;
+        background-color: #ecf0f1;
+        border-radius: 4px;
+        margin: 15px 0 10px;
       }
 
-      .modal-buttons .confirm-btn {
-        background-color: #2ecc71;
-        color: white;
+      .leaders-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
       }
 
-      .modal-buttons .confirm-btn:hover {
-        background-color: #27ae60;
-      }
-
-      .modal-buttons .cancel-btn {
-        background-color: #e74c3c;
-        color: white;
-      }
-
-      .modal-buttons .cancel-btn:hover {
-        background-color: #c0392b;
+      .leaders-buttons button {
+        padding: 8px 16px;
       }
 
       @media (max-width: 900px) {
@@ -335,28 +362,21 @@
           max-width: 400px;
         }
 
-        .header {
-          padding-left: 60px;
+        .leaders-content {
+          width: 95%;
+          padding: 15px;
         }
 
-        .header span {
-          width: 36px;
-        }
-
-        .row input,
-        .row span.result {
-          width: 36px;
-        }
-
-        .row .team-label {
-          width: 60px;
+        .leaders-table th,
+        .leaders-table td {
+          padding: 6px;
         }
       }
     </style>
   </head>
   <body>
     <div class="container">
-      <h2>NCAAMH BoxScores</h2>
+      <h2>Basketball Score Tracker – 3 Games</h2>
 
       <div class="boards-container">
         <!-- === Game 1 - Scheduled === -->
@@ -374,26 +394,29 @@
           </div>
           <h3>Game 1</h3>
           <div class="header">
-            <span>1</span>
-            <span>2</span>
-            <span>3</span>
+            <span>Q1</span>
+            <span>Q2</span>
+            <span>Q3</span>
+            <span>Q4</span>
             <span class="ft">FT</span>
           </div>
 
           <div class="row away">
             <span class="team-label">AWAY</span>
-            <input type="number" class="top" min="0" value="" />
-            <input type="number" class="top" min="0" value="" />
-            <input type="number" class="top" min="0" value="" />
-            <span class="result sumTop"></span>
+            <input type="number" class="top" min="0" value="0" />
+            <input type="number" class="top" min="0" value="0" />
+            <input type="number" class="top" min="0" value="0" />
+            <input type="number" class="top" min="0" value="0" />
+            <span class="result sumTop">0</span>
           </div>
 
           <div class="row home">
             <span class="team-label">HOME</span>
-            <input type="number" class="bottom" min="0" value="" />
-            <input type="number" class="bottom" min="0" value="" />
-            <input type="number" class="bottom" min="0" value="" />
-            <span class="result sumBottom"></span>
+            <input type="number" class="bottom" min="0" value="0" />
+            <input type="number" class="bottom" min="0" value="0" />
+            <input type="number" class="bottom" min="0" value="0" />
+            <input type="number" class="bottom" min="0" value="0" />
+            <span class="result sumBottom">0</span>
           </div>
 
           <div class="time-box">
@@ -403,21 +426,21 @@
               class="time"
               maxlength="4"
               placeholder="MMSS"
-              value=""
+              value="2000"
             />
             <div class="error" id="time-error-1">Enter 1-4 digits</div>
             <button class="submit">Submit</button>
           </div>
 
           <div class="buttons">
-            <button class="add">Add period</button>
-            <button class="addShootOut">Add Shootout</button>
-            <button class="pending-complete-btn">Pending</button>
+            <button class="add">Add Overtime</button>
+            <button class="leaders">Leaders</button>
+            <button class="complete">Complete Game</button>
           </div>
         </div>
 
         <!-- === Game 2 - In Progress === -->
-        <div class="scoreboard status-scheduled" data-id="2">
+        <div class="scoreboard status-inprogress" data-id="2">
           <div class="scoreboard-status">
             <select class="status">
               <option value="created">Created</option>
@@ -431,26 +454,29 @@
           </div>
           <h3>Game 2</h3>
           <div class="header">
-            <span>1</span>
-            <span>2</span>
-            <span>3</span>
+            <span>Q1</span>
+            <span>Q2</span>
+            <span>Q3</span>
+            <span>Q4</span>
             <span class="ft">FT</span>
           </div>
 
           <div class="row away">
             <span class="team-label">AWAY</span>
-            <input type="number" class="top" min="0" value="" />
-            <input type="number" class="top" min="0" value="" />
-            <input type="number" class="top" min="0" value="" />
-            <span class="result sumTop"></span>
+            <input type="number" class="top" min="0" value="24" />
+            <input type="number" class="top" min="0" value="18" />
+            <input type="number" class="top" min="0" value="22" />
+            <input type="number" class="top" min="0" value="0" />
+            <span class="result sumTop">64</span>
           </div>
 
           <div class="row home">
             <span class="team-label">HOME</span>
-            <input type="number" class="bottom" min="0" value="" />
-            <input type="number" class="bottom" min="0" value="" />
-            <input type="number" class="bottom" min="0" value="" />
-            <span class="result sumBottom"></span>
+            <input type="number" class="bottom" min="0" value="20" />
+            <input type="number" class="bottom" min="0" value="22" />
+            <input type="number" class="bottom" min="0" value="25" />
+            <input type="number" class="bottom" min="0" value="0" />
+            <span class="result sumBottom">67</span>
           </div>
 
           <div class="time-box">
@@ -460,21 +486,21 @@
               class="time"
               maxlength="4"
               placeholder="MMSS"
-              value=""
+              value="0450"
             />
             <div class="error" id="time-error-2">Enter 1-4 digits</div>
             <button class="submit">Submit</button>
           </div>
 
           <div class="buttons">
-            <button class="add">Add period</button>
-            <button class="addShootOut">Add Shootout</button>
-            <button class="pending-complete-btn">Pending</button>
+            <button class="add">Add Overtime</button>
+            <button class="leaders">Leaders</button>
+            <button class="complete">Complete Game</button>
           </div>
         </div>
 
         <!-- === Game 3 - Complete === -->
-        <div class="scoreboard status-scheduled" data-id="3">
+        <div class="scoreboard game-complete" data-id="3">
           <div class="scoreboard-status">
             <select class="status">
               <option value="created">Created</option>
@@ -488,26 +514,29 @@
           </div>
           <h3>Game 3</h3>
           <div class="header">
-            <span>1</span>
-            <span>2</span>
-            <span>3</span>
+            <span>Q1</span>
+            <span>Q2</span>
+            <span>Q3</span>
+            <span>Q4</span>
             <span class="ft">FT</span>
           </div>
 
           <div class="row away">
             <span class="team-label">AWAY</span>
-            <input type="number" class="top" min="0" value="" />
-            <input type="number" class="top" min="0" value="" />
-            <input type="number" class="top" min="0" value="" />
-            <span class="result sumTop"></span>
+            <input type="number" class="top" min="0" value="0" />
+            <input type="number" class="top" min="0" value="0" />
+            <input type="number" class="top" min="0" value="0" />
+            <input type="number" class="top" min="0" value="0" />
+            <span class="result sumTop">0</span>
           </div>
 
           <div class="row home">
             <span class="team-label">HOME</span>
-            <input type="number" class="bottom" min="0" value="" />
-            <input type="number" class="bottom" min="0" value="" />
-            <input type="number" class="bottom" min="0" value="" />
-            <span class="result sumBottom"></span>
+            <input type="number" class="bottom" min="0" value="0" />
+            <input type="number" class="bottom" min="0" value="0" />
+            <input type="number" class="bottom" min="0" value="0" />
+            <input type="number" class="bottom" min="0" value="0" />
+            <span class="result sumBottom">0</span>
           </div>
 
           <div class="time-box">
@@ -517,92 +546,97 @@
               class="time"
               maxlength="4"
               placeholder="MMSS"
-              value=""
+              value="2000"
+              disabled
             />
             <div class="error" id="time-error-3">Enter 1-4 digits</div>
             <button class="submit">Submit</button>
           </div>
 
           <div class="buttons">
-            <button class="add">Add period</button>
-            <button class="addShootOut">Add Shootout</button>
-            <button class="pending-complete-btn">Complete</button>
+            <button class="add">Add Overtime</button>
+            <button class="leaders">Leaders</button>
+            <button class="complete">Complete Game</button>
           </div>
         </div>
       </div>
     </div>
-    <div class="scoreboard status-scheduled" data-id="4">
-      <div class="scoreboard-status">
-        <select class="status">
-          <option value="created">Created</option>
-          <option value="scheduled" selected>Scheduled</option>
-          <option value="inprogress">In Progress</option>
-          <option value="pending">Pending</option>
-          <option value="delayed">Delayed</option>
-          <option value="complete">Complete</option>
-          <option value="closed">Closed</option>
-        </select>
-      </div>
-      <h3>Game 4</h3>
-      <div class="header">
-        <span>1</span>
-        <span>2</span>
-        <span>3</span>
-        <span class="ft">FT</span>
-      </div>
 
-      <div class="row away">
-        <span class="team-label">AWAY</span>
-        <input type="number" class="top" min="0" value="" />
-        <input type="number" class="top" min="0" value="" />
-        <input type="number" class="top" min="0" value="" />
-        <span class="result sumTop"></span>
-      </div>
-
-      <div class="row home">
-        <span class="team-label">HOME</span>
-        <input type="number" class="bottom" min="0" value="" />
-        <input type="number" class="bottom" min="0" value="" />
-        <input type="number" class="bottom" min="0" value="" />
-        <span class="result sumBottom"></span>
-      </div>
-
-      <div class="time-box">
-        <label>Time remaining:</label>
-        <input
-          type="text"
-          class="time"
-          maxlength="4"
-          placeholder="MMSS"
-          value=""
-        />
-        <div class="error" id="time-error-1">Enter 1-4 digits</div>
-        <button class="submit">Submit</button>
-      </div>
-
-      <div class="buttons">
-        <button class="add">Add period</button>
-        <button class="addShootOut">Add Shootout</button>
-        <button class="pending-complete-btn">Pending</button>
-      </div>
-    </div>
-
-    <!-- Score Validation Modal -->
-    <div id="scoreValidationModal" class="modal">
-      <div class="modal-content">
-        <h4>Confirm Final Scores</h4>
-        <label for="modalAwayScore">Away Score:</label>
-        <input type="number" id="modalAwayScore" min="0" value="" />
-        <label for="modalHomeScore">Home Score:</label>
-        <input type="number" id="modalHomeScore" min="0" value="" />
-        <div class="modal-buttons">
-          <button class="confirm-btn">Confirm</button>
-          <button class="cancel-btn">Cancel</button>
+    <!-- Leaders Modal -->
+    <div class="leaders-modal" id="leadersModal">
+      <div class="leaders-content">
+        <div class="leaders-header">
+          <h3>Game Leaders</h3>
+          <button class="close-modal">&times;</button>
+        </div>
+        
+        <div class="team-header">Away Team</div>
+        <table class="leaders-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Player</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody id="awayLeaders">
+            <!-- Away team leaders will be populated here -->
+          </tbody>
+        </table>
+        
+        <div class="team-header">Home Team</div>
+        <table class="leaders-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Player</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody id="homeLeaders">
+            <!-- Home team leaders will be populated here -->
+          </tbody>
+        </table>
+        
+        <div class="leaders-buttons">
+          <button id="saveLeaders">Save Leaders</button>
+          <button id="cancelLeaders">Cancel</button>
         </div>
       </div>
     </div>
 
     <script>
+      // Sample player names for dropdowns
+      const awayPlayers = [
+        "Alex Johnson", "Brian Smith", "Chris Williams", "David Brown", 
+        "Ethan Davis", "Frank Miller", "George Wilson", "Henry Taylor"
+      ];
+      
+      const homePlayers = [
+        "Ian Anderson", "Jack Thomas", "Kevin Jackson", "Liam White", 
+        "Michael Harris", "Nathan Martin", "Oscar Thompson", "Peter Garcia"
+      ];
+      
+      // Categories for leaders
+      const categories = ["Points", "Rebounds", "Assists"];
+      
+      // Store leaders data for each game
+      const leadersData = {
+        1: {
+          away: { Points: { player: "", value: "" }, Rebounds: { player: "", value: "" }, Assists: { player: "", value: "" } },
+          home: { Points: { player: "", value: "" }, Rebounds: { player: "", value: "" }, Assists: { player: "", value: "" } }
+        },
+        2: {
+          away: { Points: { player: "", value: "" }, Rebounds: { player: "", value: "" }, Assists: { player: "", value: "" } },
+          home: { Points: { player: "", value: "" }, Rebounds: { player: "", value: "" }, Assists: { player: "", value: "" } }
+        },
+        3: {
+          away: { Points: { player: "", value: "" }, Rebounds: { player: "", value: "" }, Assists: { player: "", value: "" } },
+          home: { Points: { player: "", value: "" }, Rebounds: { player: "", value: "" }, Assists: { player: "", value: "" } }
+        }
+      };
+      
+      // Function to get sum of inputs
       function getSum(inputs) {
         return Array.from(inputs).reduce(
           (a, el) => a + (parseFloat(el.value) || 0),
@@ -610,21 +644,16 @@
         );
       }
 
+      // Function to update board status
       function updateBoardStatus(board, status) {
         // Remove all status classes
-        board.classList.remove(
-          "status-scheduled",
-          "status-inprogress",
-          "status-pending",
-        );
+        board.classList.remove("status-scheduled", "status-inprogress");
 
         // Add appropriate status class
         if (status === "scheduled") {
           board.classList.add("status-scheduled");
         } else if (status === "inprogress") {
           board.classList.add("status-inprogress");
-        } else if (status === "pending") {
-          board.classList.add("status-pending");
         }
 
         // Update the status dropdown value
@@ -634,62 +663,186 @@
         }
       }
 
+      // Function to open leaders modal
+      function openLeadersModal(gameId) {
+        const modal = document.getElementById("leadersModal");
+        const awayLeadersTable = document.getElementById("awayLeaders");
+        const homeLeadersTable = document.getElementById("homeLeaders");
+        
+        // Clear existing content
+        awayLeadersTable.innerHTML = "";
+        homeLeadersTable.innerHTML = "";
+        
+        // Populate away team leaders
+        categories.forEach(category => {
+          const row = document.createElement("tr");
+          
+          const categoryCell = document.createElement("td");
+          categoryCell.textContent = category;
+          row.appendChild(categoryCell);
+          
+          const playerCell = document.createElement("td");
+          const playerSelect = document.createElement("select");
+          playerSelect.className = "player-select";
+          playerSelect.dataset.team = "away";
+          playerSelect.dataset.category = category;
+          playerSelect.dataset.gameId = gameId;
+          
+          // Add empty option
+          const emptyOption = document.createElement("option");
+          emptyOption.value = "";
+          emptyOption.textContent = "-- Select Player --";
+          playerSelect.appendChild(emptyOption);
+          
+          // Add player options
+          awayPlayers.forEach(player => {
+            const option = document.createElement("option");
+            option.value = player;
+            option.textContent = player;
+            if (leadersData[gameId].away[category].player === player) {
+              option.selected = true;
+            }
+            playerSelect.appendChild(option);
+          });
+          
+          playerCell.appendChild(playerSelect);
+          row.appendChild(playerCell);
+          
+          const valueCell = document.createElement("td");
+          const valueInput = document.createElement("input");
+          valueInput.type = "number";
+          valueInput.min = "0";
+          valueInput.className = "stat-value";
+          valueInput.dataset.team = "away";
+          valueInput.dataset.category = category;
+          valueInput.dataset.gameId = gameId;
+          valueInput.value = leadersData[gameId].away[category].value || "";
+          valueCell.appendChild(valueInput);
+          row.appendChild(valueCell);
+          
+          awayLeadersTable.appendChild(row);
+        });
+        
+        // Populate home team leaders
+        categories.forEach(category => {
+          const row = document.createElement("tr");
+          
+          const categoryCell = document.createElement("td");
+          categoryCell.textContent = category;
+          row.appendChild(categoryCell);
+          
+          const playerCell = document.createElement("td");
+          const playerSelect = document.createElement("select");
+          playerSelect.className = "player-select";
+          playerSelect.dataset.team = "home";
+          playerSelect.dataset.category = category;
+          playerSelect.dataset.gameId = gameId;
+          
+          // Add empty option
+          const emptyOption = document.createElement("option");
+          emptyOption.value = "";
+          emptyOption.textContent = "-- Select Player --";
+          playerSelect.appendChild(emptyOption);
+          
+          // Add player options
+          homePlayers.forEach(player => {
+            const option = document.createElement("option");
+            option.value = player;
+            option.textContent = player;
+            if (leadersData[gameId].home[category].player === player) {
+              option.selected = true;
+            }
+            playerSelect.appendChild(option);
+          });
+          
+          playerCell.appendChild(playerSelect);
+          row.appendChild(playerCell);
+          
+          const valueCell = document.createElement("td");
+          const valueInput = document.createElement("input");
+          valueInput.type = "number";
+          valueInput.min = "0";
+          valueInput.className = "stat-value";
+          valueInput.dataset.team = "home";
+          valueInput.dataset.category = category;
+          valueInput.dataset.gameId = gameId;
+          valueInput.value = leadersData[gameId].home[category].value || "";
+          valueCell.appendChild(valueInput);
+          row.appendChild(valueCell);
+          
+          homeLeadersTable.appendChild(row);
+        });
+        
+        // Show the modal
+        modal.classList.add("active");
+      }
+      
+      // Function to save leaders data
+      function saveLeadersData() {
+        const playerSelects = document.querySelectorAll(".player-select");
+        const valueInputs = document.querySelectorAll(".stat-value");
+        
+        playerSelects.forEach(select => {
+          const gameId = select.dataset.gameId;
+          const team = select.dataset.team;
+          const category = select.dataset.category;
+          
+          leadersData[gameId][team][category].player = select.value;
+        });
+        
+        valueInputs.forEach(input => {
+          const gameId = input.dataset.gameId;
+          const team = input.dataset.team;
+          const category = input.dataset.category;
+          
+          leadersData[gameId][team][category].value = input.value;
+        });
+        
+        // Close the modal
+        document.getElementById("leadersModal").classList.remove("active");
+        
+        // Show confirmation
+        alert("Leaders data saved successfully!");
+      }
+      
+      // Initialize scoreboards
       document.querySelectorAll(".scoreboard").forEach((board) => {
         const sumTop = board.querySelector(".sumTop");
         const sumBottom = board.querySelector(".sumBottom");
         const submit = board.querySelector(".submit");
-        const statusSelect = board.querySelector(".status");
+        const status = board.querySelector(".status");
         const time = board.querySelector(".time");
         const timeError = board.querySelector(".error");
         const addBtn = board.querySelector(".add");
-        const addShootOutBtn = board.querySelector(".addShootOut");
-        const pendingCompleteBtn = board.querySelector(".pending-complete-btn");
-
-        let prevStatus = statusSelect?.value || "";
+        const completeBtn = board.querySelector(".complete");
+        const leadersBtn = board.querySelector(".leaders");
+        const gameId = board.dataset.id;
+        let prev = status?.value || "";
 
         // Initialize board status
-        updateBoardStatus(board, statusSelect.value);
-        // Update button text based on initial status
-        if (statusSelect.value === "pending") {
-          pendingCompleteBtn.textContent = "Complete";
-        } else {
-          pendingCompleteBtn.textContent = "Pending";
-        }
+        updateBoardStatus(board, status.value);
 
-        function updateScores() {
-          // Get all period inputs (excluding shootout inputs)
-          const periodInputsTop = board.querySelectorAll(
-            '.top:not([data-shootout="true"])',
-          );
-          const periodInputsBottom = board.querySelectorAll(
-            '.bottom:not([data-shootout="true"])',
-          );
-
-          sumTop.textContent = getSum(periodInputsTop);
-          sumBottom.textContent = getSum(periodInputsBottom);
+        function update() {
+          const tops = board.querySelectorAll(".top");
+          const bottoms = board.querySelectorAll(".bottom");
+          sumTop.textContent = getSum(tops);
+          sumBottom.textContent = getSum(bottoms);
         }
-        updateScores(); // Initial score update
+        update();
 
         function attachInputHandlers() {
-          // Attach event listeners to all inputs except shootout inputs
-          board
-            .querySelectorAll(
-              '.top:not([data-shootout="true"]), .bottom:not([data-shootout="true"])',
-            )
-            .forEach((inp) => {
-              inp.removeEventListener("input", updateScores); // Prevent duplicate listeners
-              inp.addEventListener("input", updateScores);
-            });
+          board.querySelectorAll(".top, .bottom").forEach((inp) => {
+            inp.addEventListener("input", update);
+          });
         }
         attachInputHandlers();
 
         submit?.addEventListener("click", () => {
-          updateScores();
-          if (statusSelect) {
+          update();
+          if (status) {
             updateBoardStatus(board, "inprogress");
-            prevStatus = "inprogress";
+            prev = "inprogress";
             board.classList.remove("game-complete");
-            pendingCompleteBtn.textContent = "Pending";
           }
         });
 
@@ -717,166 +870,98 @@
           timeError.style.display = "none";
         });
 
-        statusSelect?.addEventListener("change", () => {
-          const currentStatus = statusSelect.value;
-          if (currentStatus === "complete") {
-            // If selected status is 'complete', trigger modal
-            showScoreValidationModal(board);
-          } else if (currentStatus === "pending") {
-            updateBoardStatus(board, "pending");
-            prevStatus = "pending";
-            pendingCompleteBtn.textContent = "Complete";
-            board.classList.remove("game-complete");
-            // Enable inputs for pending game
-            board.querySelectorAll("input").forEach((input) => {
-              input.disabled = false;
-            });
-            board.querySelectorAll("button").forEach((button) => {
-              button.disabled = false;
-            });
-            pendingCompleteBtn.disabled = false;
+        status?.addEventListener("change", () => {
+          if (status.value === "complete") {
+            markGameComplete();
           } else {
-            prevStatus = currentStatus;
-            updateBoardStatus(board, currentStatus);
+            prev = status.value;
             board.classList.remove("game-complete");
-            pendingCompleteBtn.textContent = "Pending";
+
+            // Update board status color
+            updateBoardStatus(board, status.value);
 
             // Re-enable inputs if game is no longer complete
             board.querySelectorAll("input").forEach((input) => {
               input.disabled = false;
             });
             board.querySelectorAll("button").forEach((button) => {
-              button.disabled = false;
+              if (button !== completeBtn) {
+                button.disabled = false;
+              }
             });
-            pendingCompleteBtn.disabled = false;
           }
         });
 
-        // Handle "Pending" / "Complete" button click
-        pendingCompleteBtn?.addEventListener("click", () => {
-          if (statusSelect.value === "pending") {
-            showScoreValidationModal(board);
-          } else {
-            updateBoardStatus(board, "pending");
-            prevStatus = "pending";
-            pendingCompleteBtn.textContent = "Complete";
-            // Enable inputs for pending game
+        // Complete Game button
+        completeBtn?.addEventListener("click", () => {
+          if (status) {
+            markGameComplete();
+          }
+        });
+
+        // Leaders button
+        leadersBtn?.addEventListener("click", () => {
+          openLeadersModal(gameId);
+        });
+
+        function markGameComplete() {
+          update();
+          const away = prompt("Enter Away total:");
+          const home = prompt("Enter Home total:");
+
+          if (away === null || home === null) {
+            // User cancelled, revert status
+            status.value = prev;
+            updateBoardStatus(board, prev);
+            return;
+          }
+
+          if (
+            parseFloat(away) === parseFloat(sumTop.textContent) &&
+            parseFloat(home) === parseFloat(sumBottom.textContent)
+          ) {
+            prev = "complete";
+            alert("Scores confirmed ✔");
+            board.classList.add("game-complete");
+
+            // Remove status-based background for completed games
+            board.classList.remove("status-scheduled", "status-inprogress");
+
+            // Disable inputs for completed game
             board.querySelectorAll("input").forEach((input) => {
-              input.disabled = false;
+              input.disabled = true;
             });
             board.querySelectorAll("button").forEach((button) => {
-              button.disabled = false;
-            });
-            pendingCompleteBtn.disabled = false;
-          }
-        });
-
-        function showScoreValidationModal(targetBoard) {
-          updateScores();
-          const modal = document.getElementById("scoreValidationModal");
-          const modalAwayScoreInput = document.getElementById("modalAwayScore");
-          const modalHomeScoreInput = document.getElementById("modalHomeScore");
-          const confirmButton = modal.querySelector(".confirm-btn");
-          const cancelButton = modal.querySelector(".cancel-btn");
-
-          // Empty the input values when the modal opens
-          modalAwayScoreInput.value = "";
-          modalHomeScoreInput.value = "";
-
-          modal.style.display = "flex";
-
-          // Clear previous listeners to prevent multiple executions
-          const newConfirmButton = confirmButton.cloneNode(true);
-          confirmButton.parentNode.replaceChild(
-            newConfirmButton,
-            confirmButton,
-          );
-          const newCancelButton = cancelButton.cloneNode(true);
-          cancelButton.parentNode.replaceChild(newCancelButton, cancelButton);
-
-          newConfirmButton.addEventListener("click", () => {
-            const enteredAway = parseFloat(modalAwayScoreInput.value);
-            const enteredHome = parseFloat(modalHomeScoreInput.value);
-            const actualAway = parseFloat(
-              targetBoard.querySelector(".sumTop").textContent,
-            );
-            const actualHome = parseFloat(
-              targetBoard.querySelector(".sumBottom").textContent,
-            );
-
-            if (
-              !isNaN(enteredAway) &&
-              !isNaN(enteredHome) &&
-              enteredAway === actualAway &&
-              enteredHome === actualHome
-            ) {
-              alert("Scores confirmed ✔");
-              targetBoard.classList.add("game-complete");
-
-              // Remove status-based background for completed games
-              targetBoard.classList.remove(
-                "status-scheduled",
-                "status-inprogress",
-                "status-pending",
-              );
-
-              // Disable inputs for completed game
-              targetBoard.querySelectorAll("input").forEach((input) => {
-                input.disabled = true;
-              });
-              targetBoard.querySelectorAll("button").forEach((button) => {
+              if (button !== completeBtn) {
                 button.disabled = true;
-              });
-              pendingCompleteBtn.disabled = true;
+              }
+            });
 
-              // Update status dropdown
-              statusSelect.value = "complete";
-              prevStatus = "complete";
-              modal.style.display = "none";
-            } else {
-              alert(
-                "Entered scores do not match current scores or are invalid. Please enter the correct scores.",
-              );
-            }
-          });
-
-          newCancelButton.addEventListener("click", () => {
-            // User cancelled, revert status dropdown to previous value
-            statusSelect.value = prevStatus;
-            updateBoardStatus(targetBoard, prevStatus);
-            if (prevStatus === "pending") {
-              pendingCompleteBtn.textContent = "Complete";
-              pendingCompleteBtn.disabled = false;
-            } else if (prevStatus === "complete") {
-              pendingCompleteBtn.textContent = "Complete";
-              pendingCompleteBtn.disabled = true;
-            } else {
-              pendingCompleteBtn.textContent = "Pending";
-              pendingCompleteBtn.disabled = false;
-            }
-
-            // Re-enable inputs if status is not complete
-            if (prevStatus !== "complete") {
-              targetBoard.querySelectorAll("input").forEach((input) => {
-                input.disabled = false;
-              });
-              targetBoard.querySelectorAll("button").forEach((button) => {
-                button.disabled = false;
-              });
-            }
-
-            modal.style.display = "none";
-          });
+            // Update status
+            status.value = "complete";
+          } else {
+            alert("Scores do not match.");
+            status.value = prev;
+            updateBoardStatus(board, prev);
+          }
         }
 
-        // Add Period (OT)
+        // Add Overtime
         addBtn?.addEventListener("click", () => {
           const header = board.querySelector(".header");
-          const labels = header.querySelectorAll("span:not(.ft):not(.so)");
+          const labels = header.querySelectorAll("span:not(.ft)");
           const ft = header.querySelector(".ft");
 
-          if (labels.length >= 4) {
-            alert("Maximum periods reached!");
+          // Check if OT already exists
+          let otExists = false;
+          labels.forEach(label => {
+            if (label.textContent === "OT") {
+              otExists = true;
+            }
+          });
+
+          if (otExists) {
+            alert("OT already exists!");
             return;
           }
 
@@ -890,54 +975,34 @@
           newTop.type = "number";
           newTop.className = "top";
           newTop.min = 0;
-          newTop.value = "";
+          newTop.value = 0;
           const newBottom = document.createElement("input");
           newBottom.type = "number";
           newBottom.className = "bottom";
           newBottom.min = 0;
-          newBottom.value = "";
+          newBottom.value = 0;
           awayRow.insertBefore(newTop, sumTop);
           homeRow.insertBefore(newBottom, sumBottom);
           attachInputHandlers();
-          updateScores();
         });
-
-        // Add Shootout (SO1/SO2)
-        addShootOutBtn?.addEventListener("click", () => {
-          const header = board.querySelector(".header");
-          const existingSO = header.querySelectorAll("span.so");
-          if (existingSO.length) {
-            alert("Shootout already added.");
-            return;
-          }
-
-          const ft = header.querySelector(".ft");
-          ["SO1", "SO2"].forEach((lbl) => {
-            const s = document.createElement("span");
-            s.textContent = lbl;
-            s.classList.add("so");
-            header.insertBefore(s, ft);
-          });
-
-          const awayRow = board.querySelector(".row.away");
-          const homeRow = board.querySelector(".row.home");
-          for (let i = 0; i < 2; i++) {
-            const t = document.createElement("input");
-            t.type = "number";
-            t.className = "top";
-            t.min = 0;
-            t.value = "";
-            t.setAttribute("data-shootout", "true");
-            awayRow.insertBefore(t, sumTop);
-            const b = document.createElement("input");
-            b.type = "number";
-            b.className = "bottom";
-            b.min = 0;
-            b.value = "";
-            b.setAttribute("data-shootout", "true");
-            homeRow.insertBefore(b, sumBottom);
-          }
-        });
+      });
+      
+      // Modal event handlers
+      document.querySelector(".close-modal").addEventListener("click", () => {
+        document.getElementById("leadersModal").classList.remove("active");
+      });
+      
+      document.getElementById("cancelLeaders").addEventListener("click", () => {
+        document.getElementById("leadersModal").classList.remove("active");
+      });
+      
+      document.getElementById("saveLeaders").addEventListener("click", saveLeadersData);
+      
+      // Close modal when clicking outside
+      document.getElementById("leadersModal").addEventListener("click", (e) => {
+        if (e.target === document.getElementById("leadersModal")) {
+          document.getElementById("leadersModal").classList.remove("active");
+        }
       });
     </script>
   </body>
